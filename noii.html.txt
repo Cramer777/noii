@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constellation</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: radial-gradient(circle at bottom, #0b0f1a 0%, #000 100%);
+        font-family: 'Segoe UI', sans-serif;
+        color: white;
+        text-align: center;
+    }
+
+    canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .text {
+        position: absolute;
+        width: 100%;
+        top: 35%;
+        opacity: 0;
+        transition: opacity 2s ease;
+        font-size: 20px;
+        letter-spacing: 1px;
+    }
+
+    .final {
+        top: 55%;
+        font-size: 22px;
+        font-weight: 300;
+    }
+
+    .tooltip {
+        position: absolute;
+        background: rgba(255,255,255,0.1);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        pointer-events: none;
+        backdrop-filter: blur(5px);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="text" id="line1">Some stars shine loudly.</div>
+<div class="text" id="line2">Some shine quietly.</div>
+<div class="text" id="line3">You do both.</div>
+<div class="text final" id="finalLine"></div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+let constellationPoints = [];
+let showConstellation = false;
+
+for (let i = 0; i < 150; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 2,
+        dx: (Math.random() - 0.5) * 0.3,
+        dy: (Math.random() - 0.5) * 0.3
+    });
+}
+
+function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "white";
+    stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        star.x += star.dx;
+        star.y += star.dy;
+
+        if (star.x < 0 || star.x > canvas.width) star.dx *= -1;
+        if (star.y < 0 || star.y > canvas.height) star.dy *= -1;
+    });
+
+    if (showConstellation) {
+        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < constellationPoints.length - 1; i++) {
+            ctx.beginPath();
+            ctx.moveTo(constellationPoints[i].x, constellationPoints[i].y);
+            ctx.lineTo(constellationPoints[i+1].x, constellationPoints[i+1].y);
+            ctx.stroke();
+        }
+    }
+
+    requestAnimationFrame(drawStars);
+}
+
+drawStars();
+
+function showText(id, delay) {
+    setTimeout(() => {
+        document.getElementById(id).style.opacity = 1;
+    }, delay);
+}
+
+showText("line1", 1000);
+showText("line2", 3000);
+showText("line3", 5000);
+
+setTimeout(() => {
+    showConstellation = true;
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+
+    // Coordinates forming NOII (simple line style)
+    constellationPoints = [
+        {x:centerX-150,y:centerY-50},
+        {x:centerX-150,y:centerY+50},
+        {x:centerX-100,y:centerY-50},
+        {x:centerX-100,y:centerY+50},
+
+        {x:centerX-60,y:centerY-50},
+        {x:centerX-60,y:centerY+50},
+
+        {x:centerX-20,y:centerY-50},
+        {x:centerX-20,y:centerY+50},
+
+        {x:centerX+20,y:centerY-50},
+        {x:centerX+20,y:centerY+50}
+    ];
+
+    document.getElementById("finalLine").innerHTML =
+        "Not everything bright needs to be rushed.<br>Some things are meant to be respected.<br><br>And yes… I do.";
+
+    document.getElementById("finalLine").style.opacity = 1;
+
+}, 7000);
+
+
+// Interactive tooltip
+const tooltip = document.getElementById("tooltip");
+const words = ["Respect.", "Patience.", "Admiration.", "Consistency.", "Peace."];
+
+canvas.addEventListener("click", function(e){
+    const randomWord = words[Math.floor(Math.random() * words.length)];
+    tooltip.innerText = randomWord;
+    tooltip.style.left = e.clientX + "px";
+    tooltip.style.top = e.clientY + "px";
+    tooltip.style.opacity = 1;
+
+    setTimeout(()=> {
+        tooltip.style.opacity = 0;
+    }, 1500);
+});
+</script>
+
+</body>
+</html>
